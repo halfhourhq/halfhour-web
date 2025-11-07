@@ -14,6 +14,11 @@
   import { RecordId } from 'surrealdb'
   import { hashAuthenticationPass, hashEncryptionPass } from '$lib/encryption.js'
   import { number_size, data_size } from '$lib/sizes.js'
+  import { LayerCake, Svg } from 'layercake'
+  import LineChart from '$lib/line_chart.svelte'
+  import AxisY from '$lib/axis_y.svelte'
+  import AxisX from '$lib/axis_x.svelte'
+  import { scaleTime } from 'd3-scale'
 
   let { data } = $props()
 
@@ -89,6 +94,22 @@
   onDestroy(() => {
     reset()
   })
+  
+  const invites = $derived(
+    data.graphs.invites.map((item) => ({
+      x: new Date(item.day),  // Convert string date to Date object
+      y: item.count
+    }))
+  )
+  
+  const meetings = $derived(
+    data.graphs.meetings.map((item) => ({
+      x: new Date(item.day),  // Convert string date to Date object
+      y: item.count
+    }))
+  )
+  
+  $inspect(invites, meetings).with(console.log)
 </script>
 
 <div class="flex flex-col justify-items-start items-center">
@@ -259,9 +280,50 @@
       </div>
       {#if view === '#statistics' }
         <div class="card card-border card-sm w-full max-w-5xl min-w-xs mt-8">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 row-auto">
+          <div class="card-body gap-10 md:flex-row">
+            <div class="h-[20rem] w-full mb-4 flex flex-col items-center">
+              <h3 class="card-title">Invites</h3>
+              <LayerCake 
+                x="x" 
+                y="y" 
+                data={invites}
+                xScale={scaleTime()}
+                yDomain={[0, 10]}
+                padding={{ top: 8, right: 10, bottom: 20, left: 10 }}
+              >
+                <Svg>
+                  <AxisX
+                    ticks={7}
+                    format={(d) =>  d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  />
+                  <AxisY />
+                  <LineChart />
+                </Svg>
+              </LayerCake>
+            </div>
+            <div class="h-[20rem] w-full mb-4 flex flex-col items-center">
+              <h3 class="card-title">Meetings</h3>
+              <LayerCake 
+                x="x" 
+                y="y" 
+                data={meetings}
+                xScale={scaleTime()}
+                yDomain={[0, 10]}
+                padding={{ top: 8, right: 10, bottom: 20, left: 10 }}
+              >
+                <Svg>
+                  <AxisX
+                    ticks={7}
+                    format={(d) =>  d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  />
+                  <AxisY />
+                  <LineChart />
+                </Svg>
+              </LayerCake>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-2 row-auto mt-16">
             <div class="card-body items-end">
-              <h3 class="card-title">Storage/Meetings</h3>
               <div class="stats shadow stats-vertical w-full">
                 <div class="stat place-items-center">
                   <div class="stat-title text-neutral">Total Messages</div>
@@ -271,130 +333,93 @@
                   <div class="stat-title text-neutral">Total Storage</div>
                   <div class="stat-value">{data_size(data.meetings.total_storage)}</div>
                 </div>
+              </div>
+            </div>
+
+            <div class="card-body items-end">
+              <div class="stats shadow stats-vertical w-full">
+                <div class="stat place-items-center">
+                  <div class="stat-title text-neutral">Active Invites</div>
+                  <div class="stat-value">{number_size(data.meetings.total_active_invites)}</div>
+                </div>
                 <div class="stat place-items-center">
                   <div class="stat-title text-neutral">Active Meetings</div>
                   <div class="stat-value">{number_size(data.meetings.total_active_connections)}</div>
                 </div>
               </div>
             </div>
-
-            <div class="card-body items-end">
-              <h3 class="card-title">Meetings/Invites</h3>
-              <div class="stats shadow stats-vertical w-full">
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Upcoming Meetings</div>
-                  <div class="stat-value">{number_size(data.meetings.total_upcoming_connections)}</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Upcoming Invites</div>
-                  <div class="stat-value">{number_size(data.meetings.total_upcoming_invites)}</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Active Invites</div>
-                  <div class="stat-value">{number_size(data.meetings.total_active_invites)}</div>
-                </div>
-              </div>
-            </div>
-              
-            {#if data.meetings.median_responses || data.meetings.mode_responses || data.meetings.max_responses}
-              <div class="card-body items-end">
-                <h3 class="card-title">Responses</h3>
-                <div class="stats shadow stats-vertical w-full">
-                  {#if data.meetings.median_responses}
-                    <div class="stat place-items-center">
-                      <div class="stat-title text-neutral">Median Responses</div>
-                      <div class="stat-value">{number_size(data.meetings.median_responses)}</div>
-                    </div>
-                  {/if}
-                  {#if data.meetings.mode_responses}
-                    <div class="stat place-items-center">
-                      <div class="stat-title text-neutral">Frequent Responses</div>
-                      <div class="stat-value">{number_size(data.meetings.mode_responses)}</div>
-                    </div>
-                  {/if}
-                  {#if data.meetings.max_responses}
-                    <div class="stat place-items-center">
-                      <div class="stat-title text-neutral">Most Responses</div>
-                      <div class="stat-value">{number_size(data.meetings.max_responses)}</div>
-                    </div>
-                  {/if}
-                </div>
-              </div>
-            {/if}
-            
-            <div class="card-body items-end">
-              <h3 class="card-title">Files clean-up</h3>
-              <div class="stats shadow stats-vertical w-full">
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Successful</div>
-                  <div class="stat-value">{data.jobs.files.last_success ? 'True' : 'False'}</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Duration</div>
-                  <div class="stat-value">{data.jobs.files.last_duration}ms</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Time</div>
-                  <div class="stat-value">{time_formatter.format(new Date(data.jobs.files.last_run))}</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-body items-end">
-              <h3 class="card-title">Organisers clean-up</h3>
-              <div class="stats shadow stats-vertical w-full">
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Successful</div>
-                  <div class="stat-value">{data.jobs.organisers.last_success ? 'True' : 'False'}</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Duration</div>
-                  <div class="stat-value">{data.jobs.organisers.last_duration}ms</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Time</div>
-                  <div class="stat-value">{time_formatter.format(new Date(data.jobs.organisers.last_run))}</div>
-                </div>
-              </div>
-            </div>
               
             <div class="card-body items-end">
-              <h3 class="card-title">Attendees clean-up</h3>
               <div class="stats shadow stats-vertical w-full">
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Successful</div>
-                  <div class="stat-value">{data.jobs.attendees.last_success ? 'True' : 'False'}</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Duration</div>
-                  <div class="stat-value">{data.jobs.attendees.last_duration}ms</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Time</div>
-                  <div class="stat-value">{time_formatter.format(new Date(data.jobs.attendees.last_run))}</div>
-                </div>
-              </div>
-            </div>
-              
-            <div class="card-body items-end">
-              <h3 class="card-title">Sessions clean-up</h3>
-              <div class="stats shadow stats-vertical w-full">
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Successful</div>
-                  <div class="stat-value">{data.jobs.sessions.last_success ? 'True' : 'False'}</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Duration</div>
-                  <div class="stat-value">{data.jobs.sessions.last_duration}ms</div>
-                </div>
-                <div class="stat place-items-center">
-                  <div class="stat-title text-neutral">Time</div>
-                  <div class="stat-value">{time_formatter.format(new Date(data.jobs.sessions.last_run))}</div>
-                </div>
+        
+                  <div class="stat place-items-center">
+                    <div class="stat-title text-neutral">Median Responses</div>
+                    <div class="stat-value">{number_size(data.meetings.median_responses ?? 0)}</div>
+                  </div>
+               
+                  <div class="stat place-items-center">
+                    <div class="stat-title text-neutral">Frequent Responses</div>
+                    <div class="stat-value">{number_size(data.meetings.mode_responses ?? 0)}</div>
+                  </div>
               </div>
             </div>
           </div>
-          
+          <div class="card-body mt-16 mb-16 items-center">
+            <h3 class="card-title">Status</h3>
+            <div class="flex gap-5 pt-8 md:gap-10 items-stretch">
+              <div class="flex flex-col justify-between items-center">
+                <div class="inline-grid *:[grid-area:1/1] mb-4">
+                  {#if data.jobs.files.last_success}
+                    <div class="status status-success status-xl animate-ping"></div>
+                    <div aria-label="status" class="status status-success status-xl"></div>
+                  {:else}
+                    <div class="status status-error animate-ping"></div>
+                    <div aria-label="status" class="status status-error"></div>
+                  {/if}
+                </div> 
+                <span class="text-[0.8rem]">{data.jobs.files.last_success ? 'Files Task Completed' : 'Files Task Failed'}</span>
+              </div>
+              
+              <div class="flex flex-col justify-between items-center">
+                <div class="inline-grid *:[grid-area:1/1] mb-4">
+                  {#if data.jobs.organisers.last_success}
+                    <div class="status status-success status-xl animate-ping"></div>
+                    <div aria-label="status" class="status status-success status-xl"></div>
+                  {:else}
+                    <div class="status status-error animate-ping"></div>
+                    <div aria-label="status" class="status status-error"></div>
+                  {/if}
+                </div> 
+                <span class="text-[0.8rem]">{data.jobs.organisers.last_success ? 'Organisers Task Completed' : 'Organisers Task Failed'}</span>
+              </div>
+              
+              <div class="flex flex-col justify-between items-center">
+                <div class="inline-grid *:[grid-area:1/1] mb-4">
+                  {#if data.jobs.attendees.last_success}
+                    <div class="status status-success status-xl animate-ping"></div>
+                    <div aria-label="status" class="status status-success status-xl"></div>
+                  {:else}
+                    <div class="status status-error animate-ping"></div>
+                    <div aria-label="status" class="status status-error"></div>
+                  {/if}
+                </div> 
+                <span class="text-[0.8rem]">{data.jobs.attendees.last_success ? 'Attendees Task Completed' : 'Attendees Task Failed'}</span>
+              </div>
+              
+              <div class="flex flex-col justify-between items-center">
+                <div class="inline-grid *:[grid-area:1/1] mb-4">
+                  {#if data.jobs.sessions.last_success}
+                    <div class="status status-success status-xl animate-ping"></div>
+                    <div aria-label="status" class="status status-success status-xl"></div>
+                  {:else}
+                    <div class="status status-error animate-ping"></div>
+                    <div aria-label="status" class="status status-error"></div>
+                  {/if}
+                </div> 
+                <span class="text-[0.8rem]">{data.jobs.sessions.last_success ? 'Sessions Task Completed' : 'Sessions Task Failed'}</span>
+              </div>
+            </div>
+          </div>
         </div>
       {/if}
       {#if view === '#tutorial'}
