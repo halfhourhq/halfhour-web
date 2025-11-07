@@ -111,7 +111,7 @@
           <div class="divider"></div>
           <label for="name" class="fieldset-legend">Name</label>
           <span class="label text-wrap">It could be anything, get creative.</span>
-          <input id="name" name="name" autocomplete="off" type="text" class="input w-full" placeholder="Calmly Breathe" />
+          <input id="name" name="name" autocomplete="off" type="text" class="input w-full" placeholder="Pacifist" />
           <div class="divider"></div>
           <label for="password" class="fieldset-legend">Password</label>
           <span class="label text-wrap">Keep safe, it's a secret.</span>
