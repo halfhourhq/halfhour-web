@@ -2,14 +2,18 @@ import { error, fail, redirect } from '@sveltejs/kit'
 import { PUBLIC_SERVER_URL, PUBLIC_APP_ENV, PUBLIC_COOKIE_DOMAIN } from '$env/static/public'
 import { decodeJwt } from 'jose'
 
-export async function load({ cookies, params, request }){
-  const id = params.id
+export async function load({ request }){
   const res_meetings = await fetch(`${PUBLIC_SERVER_URL}/statistics/meetings`, {
     headers: {
       'X-Forwarded-For': request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')
     }
   })
   const res_jobs = await fetch(`${PUBLIC_SERVER_URL}/statistics/jobs`, {
+    headers: {
+      'X-Forwarded-For': request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')
+    }
+  })
+  const res_graphs = await fetch(`${PUBLIC_SERVER_URL}/statistics/graphical`, {
     headers: {
       'X-Forwarded-For': request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')
     }
@@ -22,13 +26,16 @@ export async function load({ cookies, params, request }){
   if(!res_jobs.ok){
     error(res_jobs.status, { message: await res_jobs.text() })
   }
+  
+  if(!res_graphs.ok){
+    error(res_graphs.status, { message: await res_graphs.text() })
+  }
 
-  return { meetings: await res_meetings.json(), jobs: await res_jobs.json() }
+  return { meetings: await res_meetings.json(), jobs: await res_jobs.json(), graphs: await res_graphs.json() }
 }
 
 export const actions = {
   organiser: async ({ request, cookies }) => {
-    const token = cookies.get('access_token')
 
     const data = await request.formData()
     const values = Object.fromEntries( Object.entries( Object.fromEntries(data.entries()) ).filter(([_, value]) => value != "") )
@@ -73,7 +80,6 @@ export const actions = {
     }
   },
   attendee: async ({ request, cookies }) => {
-    const token = cookies.get('access_token')
 
     const data = await request.formData()
     const values = Object.fromEntries( Object.entries( Object.fromEntries(data.entries()) ).filter(([_, value]) => value != "") )
