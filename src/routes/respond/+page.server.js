@@ -1,4 +1,4 @@
-import { error, fail, redirect } from '@sveltejs/kit'
+import { fail } from '@sveltejs/kit'
 import { PUBLIC_SERVER_URL } from '$env/static/public'
 
 export const actions = {
