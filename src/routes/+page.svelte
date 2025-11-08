@@ -263,8 +263,8 @@
     <div class="card-body">
       <h2 class="card-title uppercase">Meeting Invitation</h2>
       <div class="card-actions flex-row justify-evenly mt-4">
+        <a href="/respond" class="btn btn-error w-auto flex-1">Respond</a>
         <a href="/create" class="btn btn-accent w-auto flex-1">Create</a>
-        <a href="/respond" class="btn btn-outline w-auto flex-1">Respond</a>
       </div>
     </div>
   </div>
