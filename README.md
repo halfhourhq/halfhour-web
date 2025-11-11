@@ -34,18 +34,20 @@ HalfHour is a privacy-first meeting scheduling platform that enables encrypted, 
 ### Installation
 
 1. Clone the repository:
+
 ```sh
 git clone https://github.com/halfhourhq/halfhour-web.git
 cd halfhour-web
 ```
 
 2. Install dependencies:
+
 ```sh
 npm install
 ```
 
 3. Set up environment variables:
-Create a `.env` file in the root directory with necessary configuration (see `.env.example`).
+   Create a `.env` file in the root directory with necessary configuration (see `.env.example`).
 
 ### Development
 
