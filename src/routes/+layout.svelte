@@ -3,7 +3,7 @@
 	import '@fontsource-variable/inter';
 	import '@fontsource-variable/jetbrains-mono';
 	import favicon from '$lib/assets/halfhour-social.png';
-	import { PUBLIC_CLIENT_URL } from '$env/static/public';
+	import { PUBLIC_CLIENT_URL, PUBLIC_DATABUDDY_CLIENT_ID } from '$env/static/public';
 	import { page, navigating } from '$app/state';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
@@ -50,6 +50,22 @@
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Elela" />
 	<meta property="og:locale" content="en_ZA" />
+
+	{#if PUBLIC_DATABUDDY_CLIENT_ID}
+		{@html `
+			<script
+				src="https://cdn.databuddy.cc/databuddy.js"
+				data-client-id="${PUBLIC_DATABUDDY_CLIENT_ID}"
+				data-track-engagement="true"
+				data-track-exit-intent="true"
+				data-track-bounce-rate="true"
+				data-track-web-vitals="true"
+				data-enable-batching="true"
+				crossorigin="anonymous"
+				async
+			 ✂prettier:content✂="">{}</script>
+		`}
+	{/if}
 </svelte:head>
 
 {#if !page.url.pathname.startsWith('/meeting/')}
